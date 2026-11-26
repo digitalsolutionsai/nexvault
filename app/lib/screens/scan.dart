@@ -82,7 +82,11 @@ Future<void> openCode(BuildContext context, String code, {bool replace = false})
         joined = true;
         if (Platform.isIOS) await Future<void>.delayed(const Duration(seconds: 3)); // DHCP
       } on PlatformException catch (e) {
-        if (e.code == 'vpn') {
+        // this device cannot join Wi-Fi from an app (a Mac, an old Android): carry on over the
+        // network it is on, the code also holds the host's other addresses
+        if (e.code == 'unsupported') {
+          if (context.mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar(); // "joining…"
+        } else if (e.code == 'vpn') {
           // the phone just left its usual Wi-Fi for nothing: going on would fail anyway
           if (context.mounted) {
             await showDialog<void>(
@@ -95,8 +99,9 @@ Future<void> openCode(BuildContext context, String code, {bool replace = false})
             );
           }
           return;
+        } else if (context.mounted) {
+          toast(context, tr.hotspotJoinFailed, error: true);
         }
-        if (context.mounted) toast(context, tr.hotspotJoinFailed, error: true);
       } catch (_) {
         if (context.mounted) toast(context, tr.hotspotJoinFailed, error: true);
       }

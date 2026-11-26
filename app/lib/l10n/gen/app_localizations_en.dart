@@ -1674,4 +1674,19 @@ class SEn extends S {
 
   @override
   String get hotspotPermContinue => 'Continue';
+
+  @override
+  String get ceremonyShareShort => 'Send code';
+
+  @override
+  String get ceremonyShareTitle => 'Send the code to a device beside you';
+
+  @override
+  String get ceremonyShareBody =>
+      'For a device that cannot scan this screen, such as a Mac mini. Send it over AirDrop, Quick Share or chat. They still need to sit beside you to compare the 6 digits, and you approve them.';
+
+  @override
+  String ceremonyShareText(String name) {
+    return 'NexVault invite ($name)';
+  }
 }

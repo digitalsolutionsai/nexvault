@@ -2753,6 +2753,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Continue'**
   String get hotspotPermContinue;
+
+  /// No description provided for @ceremonyShareShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get ceremonyShareShort;
+
+  /// No description provided for @ceremonyShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code to a device beside you'**
+  String get ceremonyShareTitle;
+
+  /// No description provided for @ceremonyShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For a device that cannot scan this screen, such as a Mac mini. Send it over AirDrop, Quick Share or chat. They still need to sit beside you to compare the 6 digits, and you approve them.'**
+  String get ceremonyShareBody;
+
+  /// No description provided for @ceremonyShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'NexVault invite ({name})'**
+  String ceremonyShareText(String name);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

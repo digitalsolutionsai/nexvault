@@ -31,7 +31,8 @@ import UniformTypeIdentifiers
 ///
 /// Screen privacy: iOS cannot block screenshots like FLAG_SECURE, so the app covers its window
 /// whenever it leaves the foreground (app switcher snapshot) and while the screen is recorded,
-/// mirrored or AirPlayed.
+/// mirrored or AirPlayed (on a Mac: shared, recorded or watched over remote desktop). On a Mac
+/// an unfocused window is not covered.
 final class NexVaultNative: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate {
   private var channel: FlutterMethodChannel?
   private var joinedSsid: String? // the other phone's Wi-Fi, joined for one pairing/sync
@@ -118,6 +119,12 @@ final class NexVaultNative: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelega
       // apps cannot start a hotspot on iOS; Personal Hotspot is the user's switch
       result(false)
     case "wifiJoin":
+      // A Mac stays on its own network: the iPad app cannot join Wi-Fi there, and the sync
+      // can still go over the shared Wi-Fi or the internet addresses in the code.
+      if ProcessInfo.processInfo.isiOSAppOnMac {
+        result(FlutterError(code: "unsupported", message: "no Wi-Fi joining on a Mac", details: nil))
+        return
+      }
       // Join the other phone's private Wi-Fi for this session only (iOS asks the user first).
       let cfg = NEHotspotConfiguration(
         ssid: args["ssid"] as? String ?? "", passphrase: args["pass"] as? String ?? "", isWEP: false)
@@ -162,6 +169,14 @@ final class NexVaultNative: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelega
   /// Since iOS 16 apps only get the generic "iPhone" / "iPad" as the device name (the name the
   /// user chose needs a restricted entitlement), so fall back to the marketing model name.
   private static func deviceName() -> String {
+    // On a Mac the iPad app is told it runs on an "iPad"; the Mac's own name is its host name
+    // ("Lans-MacBook-Air.local" -> "Lans MacBook Air").
+    if ProcessInfo.processInfo.isiOSAppOnMac {
+      let h = ProcessInfo.processInfo.hostName
+        .replacingOccurrences(of: ".local", with: "")
+        .replacingOccurrences(of: "-", with: " ")
+      return h.isEmpty || h == "localhost" ? "Mac" : h
+    }
     let generic = UIDevice.current.model
     let n = UIDevice.current.name
     if n != generic { return n }
@@ -338,7 +353,11 @@ final class NexVaultNative: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelega
 
   private func updateCover() {
     let captured = window?.windowScene?.screen.isCaptured ?? false
-    if inactive || captured {
+    // On a Mac the window loses focus every time the user clicks another app (to paste a
+    // password, say); covering then would make the vault unusable, and there is no app-switcher
+    // snapshot to protect. Auto-lock still applies. Screen sharing and recording still cover it.
+    let away = inactive && !ProcessInfo.processInfo.isiOSAppOnMac
+    if away || captured {
       guard cover == nil, let w = window else { return }
       let v = UIView(frame: w.bounds)
       v.autoresizingMask = [.flexibleWidth, .flexibleHeight]

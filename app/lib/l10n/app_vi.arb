@@ -441,5 +441,9 @@
   "hotspotJoinVpn": "VPN trên máy này giữ mọi app đi qua VPN, nên NexVault không dùng được Wi-Fi riêng của máy kia. Tạm tắt VPN một lúc rồi quét lại, hoặc vào cùng Wi-Fi với máy kia.",
   "hotspotPermTitle": "Cho phép Thiết bị ở gần",
   "hotspotPermBody": "Android cần quyền Thiết bị ở gần thì app mới phát được Wi-Fi. Câu hỏi của Android có nhắc tới vị trí thiết bị, nhưng NexVault chỉ dùng quyền này để phát Wi-Fi riêng và không biết vị trí của bạn.",
-  "hotspotPermContinue": "Tiếp tục"
+  "hotspotPermContinue": "Tiếp tục",
+  "ceremonyShareShort": "Gửi mã",
+  "ceremonyShareTitle": "Gửi mã cho máy ngồi cạnh",
+  "ceremonyShareBody": "Dành cho máy không quét được màn hình này, như Mac mini. Gửi qua AirDrop, Quick Share hoặc chat. Người nhận vẫn phải ngồi cạnh bạn để so 6 số và được bạn đồng ý.",
+  "ceremonyShareText": "Mã mời NexVault ({name})"
 }

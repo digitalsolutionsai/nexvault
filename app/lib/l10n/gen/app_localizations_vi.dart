@@ -1650,4 +1650,19 @@ class SVi extends S {
 
   @override
   String get hotspotPermContinue => 'Tiếp tục';
+
+  @override
+  String get ceremonyShareShort => 'Gửi mã';
+
+  @override
+  String get ceremonyShareTitle => 'Gửi mã cho máy ngồi cạnh';
+
+  @override
+  String get ceremonyShareBody =>
+      'Dành cho máy không quét được màn hình này, như Mac mini. Gửi qua AirDrop, Quick Share hoặc chat. Người nhận vẫn phải ngồi cạnh bạn để so 6 số và được bạn đồng ý.';
+
+  @override
+  String ceremonyShareText(String name) {
+    return 'Mã mời NexVault ($name)';
+  }
 }

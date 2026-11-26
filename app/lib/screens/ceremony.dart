@@ -30,11 +30,31 @@ class _CeremonyHostScreenState extends State<CeremonyHostScreen> {
   String? err;
 
   Map<String, dynamic>? wifi; // this phone's private Wi-Fi, when started
+  bool hotspot = false; // this device can start one
 
   @override
   void initState() {
     super.initState();
+    Keys.hotspotSupported().then((v) => mounted ? setState(() => hotspot = v) : null);
     _open();
+  }
+
+  /// For a joiner beside us that cannot scan this screen (a Mac mini has no camera): the invite
+  /// as an image over AirDrop or chat. Safe to hand over: joining still needs the six digits
+  /// read out here and this host's approval.
+  Future<void> _share() async {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(tr.ceremonyShareTitle),
+        content: Text(tr.ceremonyShareBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(tr.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(d, true), child: Text(tr.syncShareGo)),
+        ],
+      ),
+    );
+    if (go == true && invite != null) await shareQr(withWifi(invite!, wifi), tr.ceremonyShareText(widget.name));
   }
 
   Future<void> _open() async {
@@ -135,7 +155,16 @@ class _CeremonyHostScreenState extends State<CeremonyHostScreen> {
               Padding(
                 key: const ValueKey('hotspot'),
                 padding: const EdgeInsets.only(bottom: 18),
-                child: Center(child: HotspotButton(onChange: _reopen)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    HotspotButton(onChange: _reopen),
+                    if (joiners.isEmpty && invite != null) ...[
+                      if (hotspot) const SizedBox(width: 24),
+                      ActionTile(icon: Icons.ios_share, label: tr.ceremonyShareShort, onTap: _share),
+                    ],
+                  ],
+                ),
               ),
             if (joiners.isNotEmpty) Text(tr.ceremonyStep2Host, style: t.titleMedium),
             if (joiners.isEmpty && invite != null)
