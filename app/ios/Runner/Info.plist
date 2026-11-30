@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<true/>
+	<false/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>NexVault never records sound. The camera library it uses to read QR codes can also record video.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
