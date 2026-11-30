@@ -16,10 +16,12 @@ dependencies:
   intl: any
   flutter_secure_storage: ^11.2.0
   local_auth: ^3.0.2
-  mobile_scanner: ^7.5.0
   path_provider: ^2.1.6
   qr_flutter: ^4.1.0
   share_plus: ^13.3.1
+  flutter_zxing: 3.1.1
+  camera: ^0.12.2
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

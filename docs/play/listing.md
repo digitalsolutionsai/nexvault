@@ -93,7 +93,7 @@ MORE
 
 Built for engineering teams, startups and small groups that need to share sensitive information without handing it to a cloud service.
 ```
-Ghi chú: giao diện app hiện chỉ có tiếng Việt. Nếu muốn, thêm câu "The app interface is currently in Vietnamese." vào cuối bản English.
+Giao diện app có tiếng Việt và tiếng Anh, theo ngôn ngữ của máy.
 
 ## Đồ hoạ (Store listing → Graphics)
 | Mục | File |
@@ -113,25 +113,15 @@ Ghi chú: giao diện app hiện chỉ có tiếng Việt. Nếu muốn, thêm c
 - **Data safety:** xem mục dưới.
 
 ## Data safety
-App không gửi dữ liệu người dùng về máy chủ của mình. Dữ liệu duy nhất rời khỏi máy theo nghĩa của Play là **dữ liệu chẩn đoán của Google ML Kit** (thư viện quét QR, xem https://developers.google.com/ml-kit/android-data-disclosure). Sync trực tiếp giữa các máy của người dùng, mã hoá đầu cuối, và do người dùng chủ động thực hiện. Theo định nghĩa của Play, đó không phải là "collected".
+App không gửi dữ liệu người dùng về máy chủ nào. Mã QR được đọc ngay trên máy bằng ZXing (zxing-cpp), không dùng Google ML Kit hay thư viện nào gửi số liệu. Sync đi thẳng giữa các máy của người dùng, mã hoá đầu cuối, và chỉ chạy khi người dùng bấm. Theo định nghĩa của Play, như vậy không tính là "collected".
 
-- Does your app collect or share any of the required user data types? **Yes**
-- Is all of the user data collected by your app encrypted in transit? **Yes**
-- Do you provide a way for users to request that their data is deleted? **No**. ML Kit không có cơ chế xoá; dữ liệu trong app thì người dùng tự xoá trên máy.
+- Does your app collect or share any of the required user data types? **No**
 
-Các loại dữ liệu cần khai:
-
-| Loại (Play) | Collected | Shared | Ephemeral | Required? | Mục đích |
-|---|---|---|---|---|---|
-| App info and performance → **Diagnostics** | Yes | No | No | Required | Analytics |
-| App info and performance → **Other app performance data** | Yes | No | No | Required | Analytics |
-| Device or other IDs | Yes | No | No | Required | Analytics |
+Trang Data safety sẽ hiện **"No data collected"** và **"No data shared with third parties"**.
 
 Quyền **Thiết bị ở gần** (`NEARBY_WIFI_DEVICES`, khai `neverForLocation`) chỉ dùng để phát Wi‑Fi riêng khi ghép/sync; không thu thập gì, không suy ra vị trí.
 
 Không khai: vị trí, thông tin cá nhân, tin nhắn, ảnh, file, danh bạ, tài chính, sức khoẻ, lịch sử duyệt web. Ảnh camera được xử lý trên máy, không gửi đi.
-
-Muốn ghi "No data collected" thì phải thay ML Kit bằng thư viện quét QR không gửi số liệu (ví dụ ZXing). Xem phần đề xuất trong báo cáo.
 
 ## Release
 - **Track:** tổ chức không bị yêu cầu closed test. Nên lên **Internal testing** trước (duyệt nhanh, thử trên máy thật bằng bản từ Play), rồi Promote lên Production.

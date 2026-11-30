@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:camera/camera.dart' show CameraException, availableCameras;
+import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../core/bridge.dart';
@@ -38,14 +39,10 @@ Future<void> _openLink(BuildContext context, String link) async {
   final f = File(link.substring(img.length));
   // defence in depth: only the share receiver's own cache folder (Kotlin checks this too)
   if (!f.path.contains('/cache/shared/qr-')) return;
-  final ctrl = MobileScannerController(formats: const [BarcodeFormat.qrCode], autoStart: false);
   String? code;
   try {
-    final cap = await ctrl.analyzeImage(f.path);
-    code = cap?.barcodes.map((b) => b.rawValue).whereType<String>().where((s) => s.startsWith('nexvault://')).firstOrNull;
-  } catch (_) {
+    code = await qrInImage(f.path);
   } finally {
-    await ctrl.dispose();
     await f.delete().catchError((_) => f);
   }
   if (!context.mounted) return;
@@ -54,6 +51,17 @@ Future<void> _openLink(BuildContext context, String link) async {
     return;
   }
   await openCode(context, code);
+}
+
+/// The first nexvault:// QR code in an image file, read on the device by zxing-cpp.
+Future<String?> qrInImage(String path) async {
+  try {
+    // a screenshot of a dense code (an invite with Wi-Fi details) needs more than the default 768 px
+    final r = await zx.readBarcodesImagePathString(path, DecodeParams(format: Format.qrCode, tryHarder: true, maxSize: 2048));
+    return r.codes.where((c) => c.isValid).map((c) => c.text).whereType<String>().where((t) => t.startsWith('nexvault://')).firstOrNull;
+  } catch (_) {
+    return null;
+  }
 }
 
 /// Route any nexvault:// code to the right screen.
@@ -135,14 +143,28 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
-  final ctrl = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
   bool done = false;
   bool waitingSettings = false;
+
+  /// null while the camera works; otherwise why it does not
+  _CamError? camError;
+
+  /// bumped to open the camera again (a new reader asks for the permission again)
+  int attempt = 0;
+
+  /// the system was already asked again once from here; a second refusal means "don't ask again"
+  bool askedAgain = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // a Mac mini has no camera: the reader would stay black without saying so
+    availableCameras()
+        .then((c) {
+          if (c.isEmpty && mounted) setState(() => camError = _CamError.failed);
+        })
+        .catchError((_) {});
   }
 
   /// Back from the system Settings screen: try the camera again.
@@ -150,15 +172,29 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed && waitingSettings) {
       waitingSettings = false;
-      ctrl.start().catchError((_) {});
+      _retry();
     }
   }
 
-  void _found(String? v) {
+  void _retry() => setState(() {
+    camError = null;
+    attempt++;
+  });
+
+  void _cameraReady(Object? controller, Exception? e) {
+    if (e == null || !mounted) return;
+    final denied = e is CameraException && e.code.startsWith('CameraAccess');
+    setState(() => camError = denied ? _CamError.denied : _CamError.failed);
+  }
+
+  Future<void> _found(String? v) async {
     if (done || v == null || !v.startsWith('nexvault://')) return;
-    done = true;
-    ctrl.stop();
-    openCode(context, v, replace: true);
+    // drops the reader, which closes the camera while the next screen is open
+    setState(() => done = true);
+    await openCode(context, v, replace: true);
+    // still the top screen: the code was refused (expired, not NexVault), so scan again.
+    // After a successful join this route is being removed: do not open the camera again.
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) setState(() => done = false);
   }
 
   Future<void> _fromImage() async {
@@ -167,10 +203,9 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     // picked images may be content:// URIs; copy to a temp file for the scanner
     final tmp = File('${(await getTemporaryDirectory()).path}/nv-scan-${DateTime.now().millisecondsSinceEpoch}');
     await tmp.writeAsBytes(await r.first.readAsBytes());
-    final cap = await ctrl.analyzeImage(tmp.path);
+    final v = await qrInImage(tmp.path);
     await tmp.delete().catchError((_) => tmp);
-    final v = cap?.barcodes.map((b) => b.rawValue).whereType<String>().firstWhere((s) => s.startsWith('nexvault://'), orElse: () => '');
-    if (v == null || v.isEmpty) {
+    if (v == null) {
       if (mounted) toast(context, tr.scanNoCodeInImage, error: true);
       return;
     }
@@ -200,10 +235,63 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     if (v != null && v.trim().isNotEmpty) _found(v.trim());
   }
 
+  Widget _camera() {
+    if (done) return const SizedBox.expand();
+    final err = camError;
+    if (err == null) {
+      return ReaderWidget(
+        key: ValueKey(attempt),
+        codeFormat: Format.qrCode,
+        onScan: (c) => _found(c.isValid ? c.text : null),
+        onControllerCreated: _cameraReady,
+        cropPercent: 0.8,
+        tryHarder: true,
+        showGallery: false,
+        showToggleCamera: false,
+        showFlashlight: false,
+        allowPinchZoom: false,
+        scanDelay: const Duration(milliseconds: 200),
+        scanDelaySuccess: Duration.zero,
+      );
+    }
+    final denied = err == _CamError.denied;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.no_photography_outlined, color: NV.dSub, size: 40),
+            const SizedBox(height: 12),
+            Text(
+              denied ? tr.scanCameraDenied : tr.scanCameraFailed,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: NV.dSub),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () async {
+                // Android asks a second time; after that, and always on iOS, the switch is in Settings
+                if (denied && (askedAgain || Platform.isIOS)) {
+                  setState(() => waitingSettings = true);
+                  await Keys.openAppSettings();
+                } else {
+                  askedAgain = askedAgain || denied;
+                  _retry();
+                }
+              },
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: Text(tr.scanAllowCamera),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    ctrl.dispose();
     super.dispose();
   }
 
@@ -222,43 +310,7 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(22),
-                child: MobileScanner(
-                  controller: ctrl,
-                  onDetect: (c) => _found(c.barcodes.firstOrNull?.rawValue),
-                  errorBuilder: (_, e) {
-                    final denied = e.errorCode == MobileScannerErrorCode.permissionDenied;
-                    return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.no_photography_outlined, color: NV.dSub, size: 40),
-                            const SizedBox(height: 12),
-                            Text(
-                              denied ? tr.scanCameraDenied : tr.scanCameraFailed,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: NV.dSub),
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton.icon(
-                              onPressed: () async {
-                                // asking again only works until "don't ask again"; then it is a Settings switch
-                                await ctrl.start().catchError((_) {});
-                                if (ctrl.value.error?.errorCode == MobileScannerErrorCode.permissionDenied) {
-                                  setState(() => waitingSettings = true);
-                                  await Keys.openAppSettings();
-                                }
-                              },
-                              icon: const Icon(Icons.photo_camera_outlined),
-                              label: Text(tr.scanAllowCamera),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                child: ColoredBox(color: Colors.black, child: _camera()),
               ),
             ),
           ),
@@ -288,3 +340,5 @@ class _ScanScreenState extends State<ScanScreen> with WidgetsBindingObserver {
     ),
   );
 }
+
+enum _CamError { denied, failed }

@@ -692,11 +692,11 @@ class SEn extends S {
 
   @override
   String get scanCameraDenied =>
-      'NexVault isn\'t allowed to use the camera. Allow it to scan, or use \"Pick code image\" / \"Paste code\".';
+      'NexVault isn\'t allowed to use the camera. Allow it to scan. You can also use \"From image\" or \"Paste code\".';
 
   @override
   String get scanCameraFailed =>
-      'Couldn\'t open the camera. Use \"Pick code image\" or \"Paste code\".';
+      'Couldn\'t open the camera. Use \"From image\" or \"Paste code\".';
 
   @override
   String get scanAllowCamera => 'Allow camera';
@@ -1067,6 +1067,17 @@ class SEn extends S {
 
   @override
   String get settingsAuthWipe => 'Authenticate to erase data';
+
+  @override
+  String get settingsAboutSection => 'About';
+
+  @override
+  String get settingsPrivacy => 'Privacy policy';
+
+  @override
+  String settingsPrivacyFailed(String url) {
+    return 'Could not open a browser. The policy is at $url';
+  }
 
   @override
   String get settingsTitle => 'Settings';

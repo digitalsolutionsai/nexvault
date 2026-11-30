@@ -675,7 +675,7 @@ class SVi extends S {
 
   @override
   String get scanCameraDenied =>
-      'NexVault chưa được dùng camera. Cho phép để quét mã, hoặc dùng \"Chọn ảnh mã\" / \"Dán mã\".';
+      'NexVault chưa được dùng camera. Cho phép để quét mã. Bạn cũng có thể dùng \"Chọn ảnh mã\" hoặc \"Dán mã\".';
 
   @override
   String get scanCameraFailed =>
@@ -1047,6 +1047,17 @@ class SVi extends S {
 
   @override
   String get settingsAuthWipe => 'Xác thực để xoá dữ liệu';
+
+  @override
+  String get settingsAboutSection => 'Thông tin';
+
+  @override
+  String get settingsPrivacy => 'Chính sách bảo mật';
+
+  @override
+  String settingsPrivacyFailed(String url) {
+    return 'Không mở được trình duyệt. Chính sách ở $url';
+  }
 
   @override
   String get settingsTitle => 'Cài đặt';

@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>NexVault never records sound. The camera library it uses to read QR codes can also record video.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick a picture of a QR code to join a workspace or sync.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan QR codes to join a workspace or sync.</string>
 	<key>NSFaceIDUsageDescription</key>

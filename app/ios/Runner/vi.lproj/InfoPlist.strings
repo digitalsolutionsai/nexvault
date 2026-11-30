@@ -2,3 +2,5 @@
 "NSCameraUsageDescription" = "Quét mã QR để tham gia workspace hoặc sync.";
 "NSFaceIDUsageDescription" = "Mở khoá NexVault và xem secret.";
 "NSLocalNetworkUsageDescription" = "Sync với thành viên khác trong cùng mạng Wi-Fi.";
+"NSMicrophoneUsageDescription" = "NexVault không bao giờ ghi âm. Thư viện camera dùng để đọc mã QR có sẵn cả chức năng quay video.";
+"NSPhotoLibraryUsageDescription" = "Chọn ảnh có mã QR để tham gia workspace hoặc sync.";

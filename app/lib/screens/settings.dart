@@ -3,12 +3,16 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/bridge.dart';
 import '../core/keys.dart';
 import '../l10n/l10n.dart';
 import '../ui/theme.dart';
 import '../ui/widgets.dart';
+
+/// The policy the stores link to as well; App Review wants it reachable inside the app.
+const privacyUrl = 'https://dsai.vn/nexvault/privacy';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.onWiped});
@@ -237,6 +241,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _privacy() async {
+    var ok = false;
+    try {
+      ok = await Keys.away(() => launchUrl(Uri.parse(privacyUrl), mode: LaunchMode.externalApplication));
+    } catch (_) {}
+    if (!ok && mounted) toast(context, tr.settingsPrivacyFailed(privacyUrl), error: true);
+  }
+
   Future<void> _wipe() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -356,6 +368,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: Icon(Icons.delete_forever_outlined, color: NV.danger),
             title: Text(tr.settingsWipe, style: TextStyle(color: NV.danger)),
             onTap: _wipe,
+          ),
+          head(tr.settingsAboutSection),
+          ListTile(
+            leading: const Icon(Icons.policy_outlined),
+            title: Text(tr.settingsPrivacy),
+            subtitle: const Text('dsai.vn/nexvault/privacy'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: _privacy,
           ),
           if (ver != null)
             Padding(

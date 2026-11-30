@@ -1132,13 +1132,13 @@ abstract class S {
   /// No description provided for @scanCameraDenied.
   ///
   /// In en, this message translates to:
-  /// **'NexVault isn\'t allowed to use the camera. Allow it to scan, or use \"Pick code image\" / \"Paste code\".'**
+  /// **'NexVault isn\'t allowed to use the camera. Allow it to scan. You can also use \"From image\" or \"Paste code\".'**
   String get scanCameraDenied;
 
   /// No description provided for @scanCameraFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t open the camera. Use \"Pick code image\" or \"Paste code\".'**
+  /// **'Couldn\'t open the camera. Use \"From image\" or \"Paste code\".'**
   String get scanCameraFailed;
 
   /// No description provided for @scanAllowCamera.
@@ -1776,6 +1776,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Authenticate to erase data'**
   String get settingsAuthWipe;
+
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAboutSection;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsPrivacyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a browser. The policy is at {url}'**
+  String settingsPrivacyFailed(String url);
 
   /// No description provided for @settingsTitle.
   ///
