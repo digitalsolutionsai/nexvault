@@ -6,6 +6,8 @@
     <!-- the camera plugin asks for these to record video; the QR scanner never records -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <!-- implied by the line above; files and pictures come through the system pickers -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- private Wi-Fi for pairing/sync when there is no shared Wi-Fi (local-only hotspot, joining it) -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
