@@ -427,7 +427,8 @@ class QrCard extends StatelessWidget {
   );
 }
 
-Future<void> shareQr(String data, String text) async {
+/// The PNG that "Send code" shares: dark on white with a quiet zone, so any reader finds it.
+Future<Uint8List> qrPng(String data) async {
   const px = 900.0;
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec);
@@ -442,7 +443,11 @@ Future<void> shareQr(String data, String text) async {
     dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: NV.qrInk),
   ).paint(canvas, const Size(px - 120, px - 120));
   final img = await rec.endRecording().toImage(px.toInt(), px.toInt());
-  final bytes = (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  return (await img.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+}
+
+Future<void> shareQr(String data, String text) async {
+  final bytes = await qrPng(data);
   final f = File('${(await getTemporaryDirectory()).path}/nexvault-sync.png');
   await f.writeAsBytes(bytes);
   await SharePlus.instance.share(
