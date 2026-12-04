@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/widgets.dart';
 
 import 'gen/app_localizations.dart';
@@ -24,5 +25,20 @@ Locale resolveLocale(List<Locale>? phone, String? override) {
 /// Language picked in Settings ('vi', 'en', or null = phone language). The app rebuilds on change.
 final language = ValueNotifier<String?>(null);
 
-/// What the phone calls its biometrics: "Face ID / Touch ID" on iOS, "fingerprint" on Android.
-String get bioName => Platform.isIOS ? tr.bioIos : tr.bioAndroid;
+/// The biometry an iOS device has ('face' or 'touch'), read once at start-up.
+/// Null on Android, and on iOS devices without biometrics.
+String? iosBioKind;
+
+/// What the device calls its biometrics: "Face ID" or "Touch ID" on iOS
+/// (product names, the same in every language), "fingerprint" on Android.
+String get bioName {
+  if (!Platform.isIOS) return tr.bioAndroid;
+  return switch (iosBioKind) {
+    'face' => 'Face ID',
+    'touch' => 'Touch ID',
+    _ => tr.bioIos,
+  };
+}
+
+/// Icon for the biometric unlock: a face for Face ID, a fingerprint otherwise.
+IconData get bioIcon => iosBioKind == 'face' ? Icons.face : Icons.fingerprint;

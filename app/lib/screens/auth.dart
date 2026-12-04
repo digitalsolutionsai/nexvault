@@ -217,11 +217,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 40),
-                  const Icon(Icons.fingerprint, size: 56, color: NV.dText),
+                  Icon(bioIcon, size: 56, color: NV.dText),
                   const SizedBox(height: 20),
-                  Text(tr.authBioTitle, style: t.headlineSmall),
+                  Text(tr.authBioTitle(bioName), style: t.headlineSmall),
                   const SizedBox(height: 8),
-                  Text(tr.authBioBody, style: t.bodySmall),
+                  Text(tr.authBioBody(bioName), style: t.bodySmall),
                   const Spacer(),
                   FilledButton(
                     onPressed: () async {
@@ -232,7 +232,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       }
                       widget.onDone();
                     },
-                    child: Text(tr.authBioEnable),
+                    child: Text(tr.authBioEnable(bioName)),
                   ),
                   const SizedBox(height: 10),
                   OutlinedButton(onPressed: widget.onDone, child: Text(tr.authLater)),
@@ -432,7 +432,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
       final b = await readPin(context, tr.authRepeatPin);
       if (b == a) {
         await Keys.switchToPin(a);
-        if (mounted) toast(context, tr.authPinNowUsed);
+        if (mounted) toast(context, tr.authPinNowUsed(bioName));
         return;
       }
       if (mounted) toast(context, tr.authPinsDontMatch, error: true);
@@ -529,7 +529,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
                   children: [
                     if (bio)
                       Expanded(
-                        child: OutlinedButton.icon(onPressed: _bio, icon: const Icon(Icons.fingerprint), label: Text(tr.authUseFingerprint)),
+                        child: OutlinedButton.icon(onPressed: _bio, icon: Icon(bioIcon), label: Text(tr.authUseBio(bioName))),
                       ),
                     if (!bio) const Spacer(),
                     TextButton(

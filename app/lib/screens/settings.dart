@@ -159,7 +159,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _toggleBio(bool on) async {
-    if (on && !await askPin(context, title: tr.settingsPinForBio)) return;
+    if (on && !await askPin(context, title: tr.settingsPinForBio(bioName))) return;
     try {
       if (on) {
         await Keys.enableBio();
@@ -329,8 +329,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
           if (devMode != true && bioAvail == true)
             SwitchListTile(
-              secondary: const Icon(Icons.fingerprint),
-              title: Text(tr.settingsBio),
+              secondary: Icon(bioIcon),
+              title: Text(tr.settingsBio(bioName)),
               subtitle: Text(tr.settingsBioSub),
               value: bioOn ?? false,
               onChanged: _toggleBio,

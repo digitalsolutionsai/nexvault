@@ -86,14 +86,19 @@ class SVi extends S {
   String get authUseAppPin => 'Dùng PIN của app';
 
   @override
-  String get authBioTitle => 'Mở khoá bằng vân tay?';
+  String authBioTitle(String bio) {
+    return 'Mở khoá bằng $bio?';
+  }
 
   @override
-  String get authBioBody =>
-      'Khoá dữ liệu được niêm phong trong chip bảo mật của máy và chỉ mở khi vân tay khớp. PIN vẫn dùng được khi cần.';
+  String authBioBody(String bio) {
+    return 'Khoá dữ liệu được niêm phong trong chip bảo mật của máy và chỉ mở khi bạn xác thực bằng $bio. PIN vẫn dùng được khi cần.';
+  }
 
   @override
-  String get authBioEnable => 'Bật vân tay';
+  String authBioEnable(String bio) {
+    return 'Bật $bio';
+  }
 
   @override
   String get authLater => 'Để sau';
@@ -147,8 +152,9 @@ class SVi extends S {
       'Máy không còn khoá màn hình. Đặt PIN 6 số cho app';
 
   @override
-  String get authPinNowUsed =>
-      'Từ giờ mở NexVault bằng PIN này. Đặt lại khoá màn hình để dùng vân tay / mã máy.';
+  String authPinNowUsed(String bio) {
+    return 'Từ giờ mở NexVault bằng PIN này. Đặt lại khoá màn hình để dùng $bio / mã máy.';
+  }
 
   @override
   String get authPinsDontMatch => 'Hai lần nhập không khớp';
@@ -182,7 +188,9 @@ class SVi extends S {
   String get authEnterAppPin => 'Nhập PIN của app để mở khoá';
 
   @override
-  String get authUseFingerprint => 'Dùng vân tay';
+  String authUseBio(String bio) {
+    return 'Dùng $bio';
+  }
 
   @override
   String get authForgotPinTitle => 'Quên PIN';
@@ -469,7 +477,9 @@ class SVi extends S {
   }
 
   @override
-  String get keysEnableFingerprint => 'Bật mở khoá bằng vân tay';
+  String keysEnableBio(String bio) {
+    return 'Bật mở khoá bằng $bio';
+  }
 
   @override
   String get keysProtectWithLock => 'Bảo vệ NexVault bằng khoá màn hình';
@@ -490,7 +500,7 @@ class SVi extends S {
   }
 
   @override
-  String get keysUnlockFirst => 'Mở khoá app trước khi bật vân tay';
+  String get keysUnlockFirst => 'Mở khoá app trước.';
 
   @override
   String get keysNotEnrolled => 'Chưa bật sinh trắc học';
@@ -869,8 +879,9 @@ class SVi extends S {
       'Đã xác thực trong 60 giây. Nội dung ẩn lại khi bạn thả tay.';
 
   @override
-  String get secretNeedAuthHint =>
-      'Cần vân tay hoặc PIN. Nội dung ẩn lại khi bạn thả tay.';
+  String secretNeedAuthHint(String bio) {
+    return 'Cần $bio hoặc PIN. Nội dung ẩn lại khi bạn thả tay.';
+  }
 
   @override
   String secretCopiedFieldAutoClear(String field) {
@@ -1002,7 +1013,9 @@ class SVi extends S {
   String get settingsAuthCopy => 'Xác thực để bật sao chép';
 
   @override
-  String get settingsPinForBio => 'Nhập PIN để bật vân tay';
+  String settingsPinForBio(String bio) {
+    return 'Nhập PIN để bật $bio';
+  }
 
   @override
   String get settingsSetBackupPass => 'Đặt mật khẩu sao lưu';
@@ -1094,7 +1107,9 @@ class SVi extends S {
   }
 
   @override
-  String get settingsBio => 'Mở khoá bằng vân tay';
+  String settingsBio(String bio) {
+    return 'Mở khoá bằng $bio';
+  }
 
   @override
   String get settingsBioSub =>

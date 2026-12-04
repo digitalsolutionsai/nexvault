@@ -86,14 +86,19 @@ class SEn extends S {
   String get authUseAppPin => 'Use an app PIN';
 
   @override
-  String get authBioTitle => 'Unlock with fingerprint?';
+  String authBioTitle(String bio) {
+    return 'Unlock with $bio?';
+  }
 
   @override
-  String get authBioBody =>
-      'Your data key is sealed in the device\'s security chip and only released when your fingerprint matches. Your PIN still works when needed.';
+  String authBioBody(String bio) {
+    return 'Your data key is sealed in the device\'s security chip and only released after you confirm with $bio. Your PIN still works when needed.';
+  }
 
   @override
-  String get authBioEnable => 'Turn on fingerprint';
+  String authBioEnable(String bio) {
+    return 'Turn on $bio';
+  }
 
   @override
   String get authLater => 'Not now';
@@ -149,8 +154,9 @@ class SEn extends S {
       'This device no longer has a screen lock. Set a 6-digit app PIN';
 
   @override
-  String get authPinNowUsed =>
-      'From now on, open NexVault with this PIN. Set a screen lock again to use fingerprint or your device passcode.';
+  String authPinNowUsed(String bio) {
+    return 'From now on, open NexVault with this PIN. Set a screen lock again to use $bio or your device passcode.';
+  }
 
   @override
   String get authPinsDontMatch => 'The PINs don\'t match';
@@ -185,7 +191,9 @@ class SEn extends S {
   String get authEnterAppPin => 'Enter your app PIN to unlock';
 
   @override
-  String get authUseFingerprint => 'Use fingerprint';
+  String authUseBio(String bio) {
+    return 'Use $bio';
+  }
 
   @override
   String get authForgotPinTitle => 'Forgot PIN';
@@ -481,7 +489,9 @@ class SEn extends S {
   }
 
   @override
-  String get keysEnableFingerprint => 'Turn on fingerprint unlock';
+  String keysEnableBio(String bio) {
+    return 'Turn on $bio unlock';
+  }
 
   @override
   String get keysProtectWithLock => 'Protect NexVault with your screen lock';
@@ -888,8 +898,9 @@ class SEn extends S {
       'Authenticated for 60 seconds. The content hides again when you let go.';
 
   @override
-  String get secretNeedAuthHint =>
-      'Needs your fingerprint or PIN. The content hides again when you let go.';
+  String secretNeedAuthHint(String bio) {
+    return 'Needs your $bio or PIN. The content hides again when you let go.';
+  }
 
   @override
   String secretCopiedFieldAutoClear(String field) {
@@ -1022,7 +1033,9 @@ class SEn extends S {
   String get settingsAuthCopy => 'Authenticate to allow copying';
 
   @override
-  String get settingsPinForBio => 'Enter PIN to turn on fingerprint unlock';
+  String settingsPinForBio(String bio) {
+    return 'Enter PIN to turn on $bio unlock';
+  }
 
   @override
   String get settingsSetBackupPass => 'Set backup password';
@@ -1114,7 +1127,9 @@ class SEn extends S {
   }
 
   @override
-  String get settingsBio => 'Unlock with fingerprint';
+  String settingsBio(String bio) {
+    return 'Unlock with $bio';
+  }
 
   @override
   String get settingsBioSub =>
