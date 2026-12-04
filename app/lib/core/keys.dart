@@ -327,13 +327,23 @@ class Keys {
   }
 
   static Future<bool> bioAvailable() async => await _native.invokeMethod<bool>('bioAvailable') ?? false;
+
+  /// Reads which biometry the iOS device has, so texts can say Face ID or Touch ID.
+  static Future<void> loadBioKind() async {
+    if (!Platform.isIOS) return;
+    try {
+      iosBioKind = await _native.invokeMethod<String>('bioKind');
+    } on PlatformException {
+      iosBioKind = null;
+    }
+  }
   static Future<bool> bioEnabled() async => await _native.invokeMethod<bool>('bioEnabled', {'kind': 'bio'}) ?? false;
   static Future<bool> devSealed() async => await _native.invokeMethod<bool>('bioEnabled', {'kind': 'dev'}) ?? false;
 
   /// Seal the open vault's key with the biometric key (the key moves core -> Kotlin over JNI).
   static Future<void> enableBio() async {
     try {
-      await _prompt<void>('bioEnroll', {'title': tr.keysEnableFingerprint, 'kind': 'bio'});
+      await _prompt<void>('bioEnroll', {'title': tr.keysEnableBio(bioName), 'kind': 'bio'});
     } on PlatformException catch (e) {
       throw _platformError(e, 'bio');
     }

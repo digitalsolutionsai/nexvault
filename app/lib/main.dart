@@ -12,8 +12,9 @@ import 'ui/widgets.dart';
 
 final navKey = GlobalKey<NavigatorState>();
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Keys.loadBioKind();
   runApp(const NexVaultApp());
 }
 

@@ -238,20 +238,20 @@ abstract class S {
   /// No description provided for @authBioTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock with fingerprint?'**
-  String get authBioTitle;
+  /// **'Unlock with {bio}?'**
+  String authBioTitle(String bio);
 
   /// No description provided for @authBioBody.
   ///
   /// In en, this message translates to:
-  /// **'Your data key is sealed in the device\'s security chip and only released when your fingerprint matches. Your PIN still works when needed.'**
-  String get authBioBody;
+  /// **'Your data key is sealed in the device\'s security chip and only released after you confirm with {bio}. Your PIN still works when needed.'**
+  String authBioBody(String bio);
 
   /// No description provided for @authBioEnable.
   ///
   /// In en, this message translates to:
-  /// **'Turn on fingerprint'**
-  String get authBioEnable;
+  /// **'Turn on {bio}'**
+  String authBioEnable(String bio);
 
   /// No description provided for @authLater.
   ///
@@ -322,8 +322,8 @@ abstract class S {
   /// No description provided for @authPinNowUsed.
   ///
   /// In en, this message translates to:
-  /// **'From now on, open NexVault with this PIN. Set a screen lock again to use fingerprint or your device passcode.'**
-  String get authPinNowUsed;
+  /// **'From now on, open NexVault with this PIN. Set a screen lock again to use {bio} or your device passcode.'**
+  String authPinNowUsed(String bio);
 
   /// No description provided for @authPinsDontMatch.
   ///
@@ -367,11 +367,11 @@ abstract class S {
   /// **'Enter your app PIN to unlock'**
   String get authEnterAppPin;
 
-  /// No description provided for @authUseFingerprint.
+  /// No description provided for @authUseBio.
   ///
   /// In en, this message translates to:
-  /// **'Use fingerprint'**
-  String get authUseFingerprint;
+  /// **'Use {bio}'**
+  String authUseBio(String bio);
 
   /// No description provided for @authForgotPinTitle.
   ///
@@ -793,11 +793,11 @@ abstract class S {
   /// **'today {time}'**
   String timeToday(String time);
 
-  /// No description provided for @keysEnableFingerprint.
+  /// No description provided for @keysEnableBio.
   ///
   /// In en, this message translates to:
-  /// **'Turn on fingerprint unlock'**
-  String get keysEnableFingerprint;
+  /// **'Turn on {bio} unlock'**
+  String keysEnableBio(String bio);
 
   /// No description provided for @keysProtectWithLock.
   ///
@@ -1444,8 +1444,8 @@ abstract class S {
   /// No description provided for @secretNeedAuthHint.
   ///
   /// In en, this message translates to:
-  /// **'Needs your fingerprint or PIN. The content hides again when you let go.'**
-  String get secretNeedAuthHint;
+  /// **'Needs your {bio} or PIN. The content hides again when you let go.'**
+  String secretNeedAuthHint(String bio);
 
   /// No description provided for @secretCopiedFieldAutoClear.
   ///
@@ -1690,8 +1690,8 @@ abstract class S {
   /// No description provided for @settingsPinForBio.
   ///
   /// In en, this message translates to:
-  /// **'Enter PIN to turn on fingerprint unlock'**
-  String get settingsPinForBio;
+  /// **'Enter PIN to turn on {bio} unlock'**
+  String settingsPinForBio(String bio);
 
   /// No description provided for @settingsSetBackupPass.
   ///
@@ -1858,8 +1858,8 @@ abstract class S {
   /// No description provided for @settingsBio.
   ///
   /// In en, this message translates to:
-  /// **'Unlock with fingerprint'**
-  String get settingsBio;
+  /// **'Unlock with {bio}'**
+  String settingsBio(String bio);
 
   /// No description provided for @settingsBioSub.
   ///

@@ -78,6 +78,15 @@ final class NexVaultNative: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelega
       pendingLink = nil
     case "bioAvailable":
       result(LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil))
+    case "bioKind":
+      // biometryType is only set after canEvaluatePolicy has been called on the same context
+      let c = LAContext()
+      _ = c.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+      switch c.biometryType {
+      case .faceID: result("face")
+      case .touchID: result("touch")
+      default: result(nil)
+      }
     case "devAvailable":
       result(LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil))
     case "setLabels":

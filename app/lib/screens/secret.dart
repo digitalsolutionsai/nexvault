@@ -504,7 +504,7 @@ class _SecretScreenState extends State<SecretScreen> {
       ),
       const SizedBox(height: 4),
       Text(
-        authed ? tr.secretAuthedHint : tr.secretNeedAuthHint,
+        authed ? tr.secretAuthedHint : tr.secretNeedAuthHint(bioName),
         textAlign: TextAlign.center,
         style: const TextStyle(fontFamily: NV.sans, fontSize: 13.5, color: NV.dSub),
       ),
