@@ -4,7 +4,8 @@
 # -force_load (see Runner.xcodeproj) so Dart can find nv_call via DynamicLibrary.process().
 #   scripts/build-ios.sh            -> release build for a device (needs signing)
 #   scripts/build-ios.sh sim        -> debug build for the simulator
-#   scripts/build-ios.sh ipa        -> App Store archive (.ipa)
+#   scripts/build-ios.sh ipa [args] -> App Store archive (.ipa); extra args go to `flutter build ipa`
+#                                      (CI passes --export-options-plist, see .github/workflows/ios-testflight.yml)
 #   scripts/build-ios.sh core       -> Rust libraries only
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,7 +24,7 @@ done
 cd app
 case "$MODE" in
   sim) "$FLUTTER" build ios --simulator --debug ;;
-  ipa) "$FLUTTER" build ipa --release ;;
+  ipa) "$FLUTTER" build ipa --release "${@:2}" ;;
   *)   "$FLUTTER" build ios --release ;;
 esac
 
