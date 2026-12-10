@@ -4,7 +4,10 @@
     asc-build.py app-id --bundle-id ID
         Print the App Store Connect app id of exactly that bundle id.
     asc-build.py absent --bundle-id ID --version 1.1.1 --build 145
-        Exit 1 if that version and build number were already uploaded.
+        Exit 1 if that version and build number were already uploaded, or if
+        the version's TestFlight train is closed: App Store Connect refuses new
+        builds of a version once that version, or a higher one, was approved
+        for the App Store.
     asc-build.py wait --bundle-id ID --version 1.1.1 --build 145 [--timeout 1200]
         Wait until the build shows up and print its processing state; exit 1 on
         timeout or if Apple marks it INVALID. Transient API errors are retried.
@@ -84,6 +87,33 @@ def find_build(app, version, build):
     return data[0]["attributes"] if data else None
 
 
+# appVersionState values of an App Store version that Apple has approved.
+APPROVED = {
+    "ACCEPTED",
+    "PENDING_APPLE_RELEASE",
+    "PENDING_DEVELOPER_RELEASE",
+    "PROCESSING_FOR_DISTRIBUTION",
+    "READY_FOR_DISTRIBUTION",
+    "REPLACED_WITH_NEW_VERSION",
+}
+
+
+def version_key(text):
+    """1.0 -> (1, 0, 0); missing parts count as 0, as Apple compares them."""
+    parts = [int(p) for p in text.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def highest_approved(app):
+    """The highest App Store version string Apple has approved, or None."""
+    data = get(
+        f"/v1/apps/{app}/appStoreVersions",
+        **{"filter[platform]": "IOS", "fields[appStoreVersions]": "versionString,appVersionState", "limit": 200},
+    )["data"]
+    approved = [v["attributes"]["versionString"] for v in data if v["attributes"].get("appVersionState") in APPROVED]
+    return max(approved, key=version_key, default=None)
+
+
 def main():
     try:
         run()
@@ -110,7 +140,13 @@ def run():
 
     if args.command == "absent":
         if find_build(app, args.version, args.build):
-            sys.exit(f"{label} is already in App Store Connect. Raise the +N in pubspec.yaml through a PR, then run again.")
+            sys.exit(f"{label} is already in App Store Connect. Raise the +N in app/pubspec.yaml through a PR, then run again.")
+        approved = highest_approved(app)
+        if approved and version_key(approved) >= version_key(args.version):
+            sys.exit(
+                f"Version {args.version} is closed for new builds: the App Store already approved {approved}. "
+                "Raise the version in app/pubspec.yaml (e.g. the patch number) through a PR, then run again."
+            )
         print(f"OK: {label} has not been uploaded yet")
         return
 

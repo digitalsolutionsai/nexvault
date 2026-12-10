@@ -53,8 +53,9 @@ For iOS, set your own `DEVELOPMENT_TEAM` in Xcode.
 
 **iOS release (TestFlight)**: [`ios-testflight.yml`](.github/workflows/ios-testflight.yml) builds
 on a GitHub macOS runner and uploads to App Store Connect. Raise the `+N` in `app/pubspec.yaml`
-first (App Store Connect refuses a build number twice), then push a matching tag
-(`git tag v1.0.0+3 && git push origin v1.0.0+3`) or run the workflow from the Actions tab. It
+first: App Store Connect refuses a build number twice, and refuses any build of a version the App
+Store has already approved, so after a release raise the version too. Then push a matching tag
+(`git tag v1.0.1+3 && git push origin v1.0.1+3`) or run the workflow from the Actions tab. It
 signs with the team's Apple Distribution certificate and the "NexVault App Store" profile from
 repository secrets, and switches only the CI checkout to manual signing: local builds keep
 automatic signing.

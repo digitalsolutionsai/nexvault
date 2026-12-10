@@ -6,7 +6,7 @@ name: iOS TestFlight
 #
 # Triggers:
 #   • push of a tag v<version> or v<version>+<build> matching app/pubspec.yaml
-#     (e.g. v1.0.0+3)
+#     (e.g. v1.0.1+3)
 #   • manual dispatch from the Actions tab (`upload` off = build and sign only)
 #   • pull requests touching the iOS release files: lint only, no secrets used,
 #     nothing built or uploaded (safe for forks)
@@ -20,7 +20,8 @@ name: iOS TestFlight
 # Jobs:
 #   lint      (Linux)  pull requests only.
 #   preflight (Linux)  secrets present, tag matches pubspec, and (when
-#                      uploading) the version+build is not in App Store Connect.
+#                      uploading) the version+build is not in App Store Connect
+#                      and the version is not closed by an approved release.
 #   build     (macOS)  Rust core + `scripts/build-ios.sh ipa`, then altool upload.
 #   verify    (Linux)  waits for App Store Connect to list the build: altool's
 #                      exit code and output alone are not trusted (Xcode 26).
